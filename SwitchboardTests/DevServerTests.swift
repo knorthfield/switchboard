@@ -52,4 +52,22 @@ struct DevServerTests {
         await call.leave()
         await matrix.signOut()
     }
+
+    /// Needs a second client in the call of the General room that sends audio (Element Web):
+    /// TEST_RUNNER_SWITCHBOARD_CALL_PEER=1 with TEST_RUNNER_SWITCHBOARD_DEV_SERVER=1.
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["SWITCHBOARD_CALL_PEER"] != nil))
+    func hearsASecondClientInACall() async throws {
+        let matrix = try await signedInService()
+        try await waitUntil { matrix.rooms.contains { $0.name == "General" } }
+        let room = try #require(matrix.rooms.first { $0.name == "General" })
+
+        let call = CallService(matrix: matrix)
+        try await call.join(roomID: room.id, microphone: false)
+        try await waitUntil { call.participants.contains { $0.audioLevel > 0 } }
+
+        // Stays, so that the second client can show this one.
+        try await Task.sleep(for: .seconds(15))
+        await call.leave()
+        await matrix.signOut()
+    }
 }

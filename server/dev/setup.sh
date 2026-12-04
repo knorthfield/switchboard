@@ -100,4 +100,4 @@ webhook:
     - http://localhost:8081/sfu_webhook
 YAML
 
-echo "Setup complete. Run ./start.sh, then ./make-users.sh one time."
+echo "Setup complete. Run ./start.sh, then ./make-test-data.sh one time."
