@@ -42,6 +42,12 @@ The macOS arm64 build of the Matrix SDK is confirmed: the app builds, links and 
 8. **Development server: native, no Docker.** The development VM cannot run Docker. Development
    uses SQLite; production uses PostgreSQL. `server/docker-compose.yml` is written but not tested.
 
+9. **Media E2EE is in phase 3, not phase 5** (Kris, 2026-12-04). Element Call encrypts media in
+   encrypted rooms, and a call with Switchboard fails there without it. `docs/SPEC.md` has the
+   change. The LiveKit settings that agree with Element Call: per-participant keys, HKDF, 128 bits,
+   key ring 256, ratchet window 10, raw key bytes with `setKey(keyData:)`. The keys go by encrypted
+   to-device message `io.element.call.encryption_keys`.
+
 ## Differences from the brief
 
 - **Entitlement `com.apple.security.network.server`** is necessary. Without it the LiveKit
@@ -84,11 +90,6 @@ it is not in `make-test-data.sh`).
 
 ## Open
 
-1. **Media E2EE and phase 3.** Confirmed: Element Call encrypts media in encrypted rooms, and a call
-   with Switchboard does not work there. The brief makes DMs and private channels encrypted (SEC-1)
-   but puts media E2EE in phase 5. Recommendation: move media E2EE into phase 3. Kris decides. The
-   LiveKit settings that agree with Element Call are known: per-participant keys, HKDF, 128 bits,
-   key ring 256, ratchet window 10, keys by encrypted to-device `io.element.call.encryption_keys`.
-2. **Distribution (phase 6).** The brief asks for a DMG and Sparkle. The sibling apps use a
+1. **Distribution (phase 6).** The brief asks for a DMG and Sparkle. The sibling apps use a
    notarised zip and a Homebrew cask.
-3. The open questions of the brief (name, domain, federation, guests).
+2. The open questions of the brief (name, domain, federation, guests).

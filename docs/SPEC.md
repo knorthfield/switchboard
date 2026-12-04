@@ -141,7 +141,7 @@ A Switchboard user and an Element X / Element Web user **must be able to join th
 
 ### Call E2EE
 
-Element Call encrypts media end to end, with per-participant keys shared over Matrix. Phase 3 can ship unencrypted media (transport is still TLS/DTLS). Phase 5 must add media E2EE compatible with Element Call, using LiveKit's frame encryption.
+Element Call encrypts media end to end, with per-participant keys shared over Matrix. Phase 3 must include media E2EE compatible with Element Call, using LiveKit's frame encryption. Without it, calls with Element users fail in encrypted rooms (found in phase 0; see `docs/DECISIONS.md`).
 
 ### Call UI
 
@@ -251,9 +251,9 @@ MSG-2 to MSG-8, NAV-3 to NAV-5, SEC-1 to SEC-4.
 
 ### Phase 3: calls
 
-MEET-1, the call UI from section 7, PRES-2.
+MEET-1, the call UI from section 7, PRES-2, and media E2EE compatible with Element Call.
 
-**Done when:** a 4-person call (2 on Switchboard, 2 on Element) runs for 30 minutes with no dropouts on a normal broadband connection; screen sharing works both ways; leaving or force-quitting clears membership within the spec's timeout.
+**Done when:** a 4-person call (2 on Switchboard, 2 on Element) runs for 30 minutes with no dropouts on a normal broadband connection; the same call works in an encrypted room; screen sharing works both ways; leaving or force-quitting clears membership within the spec's timeout.
 
 ### Phase 4: meetings, presence, notifications
 
@@ -261,11 +261,11 @@ MEET-2 to MEET-4, PRES-1, NOTIF-1 to NOTIF-4, SRCH-1, SRCH-2.
 
 **Done when:** a scheduled meeting appears in Calendar and its link opens straight into the call; notifications follow the per-room levels and Focus.
 
-### Phase 5: call E2EE and hardening
+### Phase 5: hardening
 
-Media E2EE compatible with Element Call. Reconnection after sleep/wake and network changes. Memory and CPU profiling.
+Reconnection after sleep/wake and network changes. Memory and CPU profiling.
 
-**Done when:** encrypted calls interoperate with Element Call; the app recovers by itself after the lid has been shut for 10 minutes; idle CPU stays under 1%.
+**Done when:** the app recovers by itself after the lid has been shut for 10 minutes; idle CPU stays under 1%.
 
 ### Phase 6: distribution
 
