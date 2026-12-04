@@ -1,0 +1,70 @@
+name: Switchboard
+options:
+  bundleIdPrefix: com.krisnorthfield
+  deploymentTarget:
+    macOS: "15.0"
+  createIntermediateGroups: true
+configFiles:
+  Debug: Local.xcconfig
+  Release: Local.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    GENERATE_INFOPLIST_FILE: NO
+    ENABLE_HARDENED_RUNTIME: YES
+    # Apple Silicon only.
+    ARCHS: arm64
+# Exact versions. The .xcodeproj (and its Package.resolved) is not in git, so this file is the pin.
+packages:
+  MatrixRustSDK:
+    url: https://github.com/matrix-org/matrix-rust-components-swift
+    exactVersion: 26.11.23
+  LiveKit:
+    url: https://github.com/livekit/client-sdk-swift
+    exactVersion: 2.20.1
+targets:
+  Switchboard:
+    type: application
+    platform: macOS
+    sources:
+      - Switchboard
+    dependencies:
+      - package: MatrixRustSDK
+      - package: LiveKit
+    info:
+      path: Switchboard/Info.plist
+      properties:
+        CFBundleDisplayName: Switchboard
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.business
+        NSMicrophoneUsageDescription: Switchboard uses the microphone so that other people can hear you in calls.
+        NSCameraUsageDescription: Switchboard uses the camera so that other people can see you in calls.
+    entitlements:
+      path: Switchboard/Switchboard.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        com.apple.security.device.audio-input: true
+        com.apple.security.device.camera: true
+  SwitchboardTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - SwitchboardTests
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: Switchboard
+schemes:
+  Switchboard:
+    build:
+      targets:
+        Switchboard: all
+    test:
+      targets:
+        - SwitchboardTests
