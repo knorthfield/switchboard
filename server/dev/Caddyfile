@@ -1,0 +1,19 @@
+{
+	admin off
+	persist_config off
+	skip_install_trust
+	auto_https disable_redirects
+}
+
+# Element Web, the second client for tests.
+http://localhost:8080 {
+	root * {$RUN}/element
+	file_server
+}
+
+# lk-jwt-service checks a user's OpenID token at the federation address of the
+# homeserver, which is always HTTPS. The certificate is from Caddy's local authority.
+https://localhost:8448 {
+	tls internal
+	reverse_proxy localhost:8008
+}

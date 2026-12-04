@@ -1,0 +1,30 @@
+# Synapse settings that development and production share.
+# The settings of one installation (server name, database, keys, URLs) are in a second file.
+
+experimental_features:
+  # Room summary API.
+  msc3266_enabled: true
+  # state_after in sync, so that clients follow the room state correctly.
+  msc4222_enabled: true
+  # MatrixRTC: transport discovery at /rtc/transports.
+  msc4143_enabled: true
+  # Sticky events, for the newer MatrixRTC membership format.
+  msc4354_enabled: true
+
+# Delayed events (MSC4140). A client in a call schedules its own leave event,
+# so that it goes from the call if the app stops suddenly.
+max_event_delay_duration: 24h
+
+# A client in a call sends a heartbeat every few seconds.
+rc_message:
+  per_second: 0.5
+  burst_count: 30
+rc_delayed_event_mgmt:
+  per_second: 1
+  burst_count: 20
+
+# An internal server: no federation, no open registration.
+federation_domain_whitelist: []
+enable_registration: false
+report_stats: false
+trusted_key_servers: []

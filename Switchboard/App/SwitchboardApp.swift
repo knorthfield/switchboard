@@ -2,10 +2,13 @@ import SwiftUI
 
 @main
 struct SwitchboardApp: App {
+    @State private var matrix = MatrixService()
+
     var body: some Scene {
         WindowGroup {
-            Text("Switchboard")
-                .frame(minWidth: 600, minHeight: 400)
+            SpikeView()
+                .environment(matrix)
+                .task { await matrix.restoreSession() }
         }
     }
 }
