@@ -58,6 +58,10 @@ matrix_rtc:
   transports:
     - type: livekit
       livekit_service_url: http://localhost:8081
+# The tests sign in many times. The default limit is 5 sign-ins, then one each 5 minutes.
+rc_login:
+  address: {per_second: 10, burst_count: 100}
+  account: {per_second: 10, burst_count: 100}
 YAML
 
 cat > $run/synapse/log.yaml <<YAML

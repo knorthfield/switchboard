@@ -34,4 +34,22 @@ struct DevServerTests {
         await matrix.signOut()
         #expect(matrix.userID == nil)
     }
+
+    /// Joins without the microphone: the permission dialog needs a person.
+    @Test func joinsACallAndStaysInIt() async throws {
+        let matrix = try await signedInService()
+        try await waitUntil { matrix.rooms.contains { $0.name == "General" } }
+        let room = try #require(matrix.rooms.first { $0.name == "General" })
+
+        let call = CallService(matrix: matrix)
+        try await call.join(roomID: room.id, microphone: false)
+        #expect(call.activeRoomID == room.id)
+
+        // Longer than the delayed leave event, so the restarts must work.
+        try await Task.sleep(for: .seconds(25))
+        try await waitUntil { matrix.rooms.first { $0.id == room.id }?.hasActiveCall == true }
+
+        await call.leave()
+        await matrix.signOut()
+    }
 }
