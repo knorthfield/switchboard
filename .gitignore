@@ -7,3 +7,4 @@ DerivedData/
 Local.xcconfig
 server/dev/.run/
 server/.env
+server/generated/

@@ -1,0 +1,62 @@
+# The Switchboard server stack for one Linux host and one domain.
+# Not tested yet: see README.md.
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: synapse
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: synapse
+      # Synapse needs the C locale.
+      POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C
+    volumes:
+      - postgres:/var/lib/postgresql/data
+
+  synapse:
+    image: ghcr.io/element-hq/synapse:v1.166.0
+    restart: unless-stopped
+    depends_on: [postgres]
+    environment:
+      SYNAPSE_CONFIG_PATH: /config/homeserver.yaml
+    volumes:
+      - ./generated/homeserver.yaml:/config/homeserver.yaml:ro
+      - ./generated/signing.key:/config/signing.key:ro
+      - synapse:/data
+
+  livekit:
+    image: livekit/livekit-server:v1.13.11
+    restart: unless-stopped
+    command: --config /etc/livekit.yaml
+    volumes:
+      - ./generated/livekit.yaml:/etc/livekit.yaml:ro
+    ports:
+      # Media goes directly to LiveKit, not through Caddy.
+      - "7881:7881/tcp"
+      - "50100-50200:50100-50200/udp"
+
+  lk-jwt:
+    image: ghcr.io/element-hq/lk-jwt-service:0.10.0
+    restart: unless-stopped
+    environment:
+      LIVEKIT_URL: wss://${DOMAIN}/livekit/sfu
+      LIVEKIT_KEY: ${LIVEKIT_KEY}
+      LIVEKIT_SECRET: ${LIVEKIT_SECRET}
+      LIVEKIT_FULL_ACCESS_HOMESERVERS: ${DOMAIN}
+
+  caddy:
+    image: caddy:2.11
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    ports:
+      - "80:80"
+      - "443:443"
+
+volumes:
+  postgres:
+  synapse:
+  caddy:
