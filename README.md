@@ -13,3 +13,7 @@ echo 'DEVELOPMENT_TEAM = <your team ID>' > Local.xcconfig
 ```
 
 `project.yml` is the source of truth. The `.xcodeproj` is generated and is not in git.
+
+## Licence
+
+MIT. See `LICENSE`.
