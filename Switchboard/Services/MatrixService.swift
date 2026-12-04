@@ -16,9 +16,13 @@ final class MatrixService {
     private var roomListTask: Task<Void, Never>?
     private var sdkRooms: [Room] = []
 
-    private let keychain = Keychain()
+    private let keychain: Keychain
     private let logger = Logger(subsystem: "com.krisnorthfield.Switchboard", category: "MatrixService")
     private static let sessionAccount = "session"
+
+    init(keychain: Keychain = Keychain()) {
+        self.keychain = keychain
+    }
 
     // MARK: Session
 

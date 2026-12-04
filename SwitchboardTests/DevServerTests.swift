@@ -1,0 +1,37 @@
+import Foundation
+import Testing
+@testable import Switchboard
+
+/// Tests against the development server stack (server/dev). They run only on request:
+/// TEST_RUNNER_SWITCHBOARD_DEV_SERVER=1 ./test.sh
+@Suite(.enabled(if: ProcessInfo.processInfo.environment["SWITCHBOARD_DEV_SERVER"] != nil), .serialized)
+@MainActor
+struct DevServerTests {
+    private func signedInService() async throws -> MatrixService {
+        let matrix = MatrixService(keychain: Keychain(service: "com.krisnorthfield.Switchboard.tests"))
+        try await matrix.signIn(homeserver: "http://localhost:8008",
+                                username: "switchboard", password: "switchboard-dev")
+        return matrix
+    }
+
+    private func waitUntil(_ condition: () -> Bool) async throws {
+        for _ in 0..<100 where !condition() {
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        try #require(condition())
+    }
+
+    @Test func signsInListsRoomsAndSendsAMessage() async throws {
+        let matrix = try await signedInService()
+        #expect(matrix.userID == "@switchboard:localhost")
+
+        try await waitUntil { matrix.rooms.contains { $0.name == "General" } }
+        let room = try #require(matrix.rooms.first { $0.name == "General" })
+        try await matrix.send(text: "Hello from the Switchboard spike", toRoom: room.id)
+
+        // The send queue sends the message after `send` returns.
+        try await Task.sleep(for: .seconds(2))
+        await matrix.signOut()
+        #expect(matrix.userID == nil)
+    }
+}
