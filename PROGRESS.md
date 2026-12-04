@@ -13,6 +13,6 @@ Done:
 - Call spike: `CallService` (MatrixRTC membership with a delayed leave event, LiveKit connection).
 - `SpikeView`, a crude window for the two spikes. Phase 1 replaces it.
 
-Not done: the phase 0 acceptance check is not complete. Element Web shows Switchboard's message
-and shows Switchboard in a call. That the two sides hear each other is not verified, because that
-needs a person at the screen.
+Acceptance check: Element Web shows Switchboard's message, and the two clients are in one call
+with audio levels in the two directions (unencrypted room). Kris has not yet confirmed by ear that
+the audio is good. A call in an encrypted room fails until media E2EE is in.

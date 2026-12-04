@@ -73,21 +73,22 @@ The macOS arm64 build of the Matrix SDK is confirmed: the app builds, links and 
 | Join a call: membership event, LiveKit connection, 25 s in the call, leave | Pass (automatic test) |
 | Element Web shows the Switchboard user in the call | Pass (headless Chrome, one run) |
 | After a sudden stop of the app, the membership goes in less than 20 s | Pass |
-| Switchboard receives the audio of an Element user | **Not verified** |
-| An Element user hears Switchboard's microphone | **Not verified** (the permission dialog needs a person) |
+| Switchboard and Element Web (Safari) in one call, unencrypted room | Pass (2026-12-04, by hand in the VM). Each side shows the other. Switchboard shows Element's audio level above zero during sound. Element shows Switchboard with the microphone on. |
+| A person hears the audio on each side | **Not verified** (the agent cannot hear) |
 | Camera video from Switchboard | **Not verified** (the development VM has no camera) |
-| A call in an encrypted room with an Element user | **Not verified** |
+| The same call in an encrypted room | **Fail, as expected.** The two sides join, but Element shows an error mark on the Switchboard tile: Switchboard sends no media keys and cannot decrypt Element's media. |
 
-The last four need a person at an unlocked screen. Use `SpikeView` in the app, or the test
-`hearsASecondClientInACall` while Element Web is in the call of `#general:localhost`.
+To do the checks again: `SpikeView` in the app, and Element Web at `http://localhost:8080`. The
+rooms are `#general:localhost` (not encrypted) and `#private:localhost` (encrypted; make it by hand,
+it is not in `make-test-data.sh`).
 
 ## Open
 
-1. **Media E2EE and phase 3.** Element Call probably encrypts media in encrypted rooms. If so, calls
-   with Element users in DMs and private channels need media E2EE, which the brief puts in phase 5.
-   Check with the encrypted-room test above, then decide if E2EE moves into phase 3. The LiveKit
-   settings that agree with Element Call are known: per-participant keys, HKDF, 128 bits, key ring
-   256, ratchet window 10, keys by encrypted to-device `io.element.call.encryption_keys`.
+1. **Media E2EE and phase 3.** Confirmed: Element Call encrypts media in encrypted rooms, and a call
+   with Switchboard does not work there. The brief makes DMs and private channels encrypted (SEC-1)
+   but puts media E2EE in phase 5. Recommendation: move media E2EE into phase 3. Kris decides. The
+   LiveKit settings that agree with Element Call are known: per-participant keys, HKDF, 128 bits,
+   key ring 256, ratchet window 10, keys by encrypted to-device `io.element.call.encryption_keys`.
 2. **Distribution (phase 6).** The brief asks for a DMG and Sparkle. The sibling apps use a
    notarised zip and a Homebrew cask.
 3. The open questions of the brief (name, domain, federation, guests).
